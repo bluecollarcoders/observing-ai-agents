@@ -32,13 +32,13 @@ FROM traces-*.otel-*
 | STATS spans = COUNT(*), input_tokens = SUM(attributes.gen_ai.usage.input_tokens) BY attributes.ai.operationId
 ```
 
-How many spans from the last 5 minutes follow the GenAI semantic conventions? (Zero until you finish Lab 2. Until then the field doesn't exist at all, so `SET unmapped_fields="nullify"` stops the query failing.)
+How many LLM-call spans from the last 5 minutes follow the GenAI semantic conventions? (Zero until you finish Lab 2. Until then the field doesn't exist at all, so `SET unmapped_fields="nullify"` stops the query failing.)
 
 ```esql
 SET unmapped_fields="nullify";
 FROM traces-*.otel-*
 | WHERE resource.attributes.service.name == "travel-planner" AND @timestamp > NOW() - 5 minutes
-| STATS semconv_spans = COUNT(attributes.gen_ai.operation.name), all_spans = COUNT(*)
+| STATS chat_spans = COUNT(*) WHERE attributes.gen_ai.operation.name == "chat", all_spans = COUNT(*)
 ```
 
 ## Lab 2: GenAI semantic conventions

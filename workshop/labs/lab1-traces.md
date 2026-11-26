@@ -19,7 +19,7 @@ Pairs: the **driver** types, the **navigator** reads this page and keeps time. S
 
 ## 2. Follow a request through the trace
 
-1. Open Kibana at <http://localhost:5601> (user `elastic`, password `changeme`) and go to **Discover**. Close any welcome or survey pop-up, and dismiss your browser's password warning if it shows one. If Kibana then ignores your clicks, open it in a new tab.
+1. Open Kibana at <http://localhost:5601> (user `elastic`, password `changeme`) and go to **Discover**. Close any welcome or survey pop-up, and dismiss your browser's password warning if it shows one. If Kibana then ignores your clicks, open it in a new tab and close the old one.
 2. Pick the **Agent traces (OTel)** data view (top left) and search for `name : "ai.streamText"`.
 
    ![Discover with the Agent traces (OTel) data view, the search, and the expand icon on a row](images/lab1-discover.png)
@@ -55,7 +55,7 @@ POST /api/chat                          the HTTP request
 
    ![The span flyout's Table tab, filtered to gen_ai, showing the token counts of the first LLM call](images/lab1-span-table.png)
 
-6. Now search for `ai.prompt.messages`: the full prompt, including the system prompt. Think about what that means for privacy.
+6. Now search for `ai.prompt.messages`: the full prompt, including the system prompt. Think about what that means for privacy. (Not there? Long prompts don't fit in the table. Use the first LLM call of a first question, such as one from `make traffic`.)
 7. The three tool spans are all called `ai.toolCall`. Click each one and search its **Table** for `ai.toolCall.name` to see which tool it is.
 
 ## 3. Open the dashboard

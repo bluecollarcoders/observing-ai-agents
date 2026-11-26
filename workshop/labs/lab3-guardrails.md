@@ -51,7 +51,7 @@ The semantic conventions have no guardrail attributes yet, so the stage and the 
 
 ## 2. Find the events
 
-1. In **Discover**, pick the **GenAI evaluation events** data view. (If Discover is still in ES|QL mode from Lab 2, click **Switch to Classic** first, then **Discard and switch** if it asks.) You'll see `guardrail.*` results next to the judge's `hallucination`, `relevance`, `toxicity` and `pii` results.
+1. In **Discover**, pick the **GenAI evaluation events** data view. (If Discover is still in ES|QL mode from Lab 2, click **Switch to Classic** first, then **Discard and switch** if it asks.) To see which check each row is, search the field list on the left for `gen_ai.evaluation.name` and add it as a column. You'll see `guardrail.*` results next to the judge's `hallucination`, `relevance`, `toxicity` and `pii` results.
 2. Search for `attributes.travel_planner.guardrail.action : "deny"`, open an event and copy its `trace_id`. Switch to the **Agent traces (OTel)** data view and search for `trace_id : "<the id>"`: the request stops at `guardrail preflight`, with no LLM call at all.
 
    ![The GenAI evaluation events data view, filtered to denied requests. The trace_id column was added from the field list.](images/lab3-eval-events.png)
