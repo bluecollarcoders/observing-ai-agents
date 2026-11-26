@@ -24,10 +24,13 @@ These steps assume a Mac with Docker Desktop. Linux and Windows work too:
 | Your laptop | Install | Notes |
 |---|---|---|
 | **Mac** | [Docker Desktop](https://www.docker.com/products/docker-desktop/), and `xcode-select --install` for `git` and `make` | Can't use Docker Desktop? Use [Podman](#using-podman-instead-of-docker) |
+| **Mac, with Colima, Rancher Desktop or OrbStack** | Nothing more, as long as `docker compose version` works | Their virtual machines start small. Colima: `colima start --memory 8 --cpu 4`. Rancher Desktop: **Preferences > Virtual Machine** |
 | **Linux** | Docker Engine with the Compose plugin (`docker compose version` should work), plus `git`, `make` and `curl` | Add yourself to the `docker` group so you don't need `sudo`. Podman also works |
 | **Windows** | Docker Desktop with the WSL 2 backend, and an Ubuntu WSL 2 terminal with `sudo apt install git make curl` | Run every command in the WSL terminal, and clone into your WSL home directory (`~`), not `C:\` or `/mnt/c` |
 
 Give Docker at least **6 GB of memory** (8 GB is better) and keep 10 GB of disk free. Close other heavy containers or Kubernetes clusters before you start. You don't need Node.js: everything runs in containers.
+
+On a company laptop, check that Docker Desktop is signed in and running before you start: some companies require a sign-in before it will do anything.
 
 Then:
 
@@ -39,7 +42,16 @@ make up        # starts everything (1-3 minutes)
 make doctor    # checks every part of the stack
 ```
 
+`make prep` and `make up` check your laptop first (the container engine, its memory, the ports) and tell you what to change if something is in the way.
+
 When `make doctor` says **All good**, you're ready. `make down` stops everything until the day. Your data is kept.
+
+On slow wifi, download only the workshop folder (a few MB instead of 110 MB). Use this in place of the `git clone` line above:
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/ericmustin/observing-ai-agents.git
+cd observing-ai-agents && git sparse-checkout set workshop && cd workshop
+```
 
 ### Using Podman instead of Docker
 
@@ -51,7 +63,7 @@ Wherever these docs say `docker compose`, type `podman compose`. Use the default
 
 ## On the day
 
-1. `make up`, then `make doctor`.
+1. `make up`, then `make doctor`. If your laptop won't run the stack, don't spend the session fixing it: pair with a neighbour whose `make doctor` says **All good**. The labs are written for pairs.
 2. The agent uses `LLM_MODE=mock` by default: a bundled offline model that behaves like a real one, tool calls and token counts included. It works with the wifi off, and every lab works with it. If you'd rather use a real model, see [LLM options](#llm-options).
 
 3. Open:
@@ -135,10 +147,12 @@ Notes on Ollama:
 |---|---|
 | Windows: `make: command not found`, or odd line-ending errors | Run everything in a WSL 2 terminal, in a clone under your WSL home directory (`~`) |
 | Podman: `podman compose` can't find a compose provider | Install Docker Compose: `brew install docker-compose` |
-| A port is already in use | Change `ES_PORT`, `KIBANA_PORT`, `PROMETHEUS_PORT`, `APP_PORT` or the collector's `OTLP_GRPC_PORT`, `OTLP_HTTP_PORT`, `COLLECTOR_*_PORT` in `.env`, then `make up`. A local OpenTelemetry Collector or Grafana often already holds 4317, 4318 or 3000 |
+| Docker is installed but `make up` says it isn't answering | Start Docker Desktop and sign in if it asks. If your company doesn't allow Docker Desktop, use [Podman](#using-podman-instead-of-docker) |
+| A port is already in use | `make up` names the port and the setting to change in `.env`: `APP_PORT`, `KIBANA_PORT`, `ES_PORT`, `PROMETHEUS_PORT` or `COLLECTOR_HEALTH_PORT`. Then run `make up` again and use the URLs it prints. Grafana and other dev servers often hold 3000 |
+| `make prep` fails at `npm ci` with a certificate or network error | Your company network is inspecting traffic. Run `make prep` on another network (home wifi or a phone hotspot). If your instructor has published a prebuilt app image, set `APP_IMAGE` in `.env` instead and nothing is built on your laptop |
 | Everything is slow, or requests time out | Docker is short of memory or CPU. Stop other containers, or give Docker more memory |
 | The collector won't start after Lab 2 | `docker compose logs otel-collector \| tail -20` shows the bad line. `make lab-reset` starts over |
-| The app doesn't pick up a code change | `docker compose restart app` (or set `WATCHPACK_POLLING=true` in `.env` and run `make up`) |
+| The app doesn't pick up a code change | Wait a few seconds: it checks for changes once a second. Still nothing? `docker compose restart app` |
 | The live LLM fails | `make doctor` checks the endpoint. For Ollama, check `ollama list` shows the model and that the Ollama app is running. Set `LLM_MODE=mock` and run `make up` to carry on offline |
 | Kibana shows no data | Check the time picker (top right), then run `make traffic` |
 | A Kibana page doesn't respond to clicks | Reload the page. If that doesn't help, open Kibana in a new tab |

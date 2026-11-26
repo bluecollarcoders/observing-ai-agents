@@ -10,32 +10,49 @@ CONTAINER_ENGINE ?= $(if $(shell command -v docker 2>/dev/null),docker,podman)
 COMPOSE := $(CONTAINER_ENGINE) compose
 # Hide Podman's "Executing external compose provider" banner on every command.
 PODMAN_COMPOSE_WARNING_LOGS ?= false
-# Podman's file sharing doesn't pass file-change events into containers, so Lab 3's hot reload polls instead.
-ifeq ($(CONTAINER_ENGINE),podman)
-WATCHPACK_POLLING ?= true
-endif
 
 KIBANA_URL := http://localhost:$(or $(KIBANA_PORT),5601)
 APP_URL := http://localhost:$(or $(APP_PORT),3000)
 ES_AUTH := elastic:$(or $(ELASTIC_PASSWORD),changeme)
 
-.PHONY: help prep up down reset doctor traffic collector-restart solution lab-reset semconv legacy logs urls export warm
+.PHONY: help prep up down reset doctor traffic collector-restart solution lab-reset semconv legacy logs urls export warm app-image publish-image
 
 help: ## Show this help
 	@awk -F':.*## ' '/^[a-z-]+:.*## / {printf "  \033[36mmake %-18s\033[0m %s\n", $$1, $$2}' Makefile
 
 prep: ## One-time: create .env, pull and build images (do this before the workshop)
 	@test -f .env || (cp .env.example .env && echo "Created .env from .env.example")
+	@bin/preflight.sh
 	$(COMPOSE) pull --ignore-buildable --quiet
-	$(COMPOSE) build
+	@$(MAKE) --no-print-directory app-image BUILD_IF_MISSING=1
 
 up: ## Start everything and wait until it's healthy (2-3 minutes)
 	@test -f .env || (cp .env.example .env && echo "Created .env from .env.example")
+	@bin/preflight.sh
+	@$(MAKE) --no-print-directory app-image
 	$(COMPOSE) up -d --wait --wait-timeout 600
 	@# --wait doesn't wait for one-shot containers: make sure the dashboards and the rule are loaded.
 	@$(COMPOSE) wait kibana-setup >/dev/null || { echo "kibana-setup failed: $(COMPOSE) logs kibana-setup"; exit 1; }
 	@$(MAKE) --no-print-directory warm
 	@$(MAKE) --no-print-directory urls
+
+# The app image. With APP_IMAGE set in .env, download that prebuilt image (no npm install on this
+# laptop). Without it, or if the download fails, build it here: `make prep` does that now
+# (BUILD_IF_MISSING=1), and `make up` leaves it to compose, which builds whatever is missing.
+app-image:
+	@if [ -n "$(APP_IMAGE)" ] && ! $(CONTAINER_ENGINE) image inspect "$(APP_IMAGE)" >/dev/null 2>&1; then \
+	  echo "Downloading the app image $(APP_IMAGE)..."; \
+	  $(CONTAINER_ENGINE) pull -q "$(APP_IMAGE)" >/dev/null || echo "Couldn't download $(APP_IMAGE): building the app on this laptop instead."; \
+	fi
+	@if [ -n "$(BUILD_IF_MISSING)" ] && { [ -z "$(APP_IMAGE)" ] || ! $(CONTAINER_ENGINE) image inspect "$(APP_IMAGE)" >/dev/null 2>&1; }; then \
+	  $(COMPOSE) build; \
+	fi
+
+# Maintainer only: build the app image for Intel and Arm laptops and push it, so attendees can set APP_IMAGE.
+#   make publish-image APP_IMAGE=ghcr.io/<you>/llm-o11y-101-app:<tag>
+publish-image:
+	@test -n "$(APP_IMAGE)" || { echo "Usage: make publish-image APP_IMAGE=ghcr.io/<you>/llm-o11y-101-app:<tag>"; exit 1; }
+	docker buildx build --platform linux/amd64,linux/arm64 -t "$(APP_IMAGE)" --push app
 
 down: ## Stop everything (keeps your data)
 	$(COMPOSE) down

@@ -33,6 +33,11 @@ prom_targets() {
 }
 kb_exists() { [ "$(curl -s -o /dev/null -w '%{http_code}' -u "$AUTH" "$KB/api/$1")" = "200" ]; }
 
+# The laptop first: without a usable container engine, nothing below can pass.
+bin/preflight.sh --no-summary; pre=$?
+[ "$pre" -eq 2 ] && { echo; echo "Fix that first, then run make up and make doctor."; exit 1; }
+[ "$pre" -eq 1 ] && fails=$((fails + 1))
+
 echo "Stack"
 es_up=false
 if curl -sf -u "$AUTH" "$ES/_cluster/health" | grep -qE '"status":"(green|yellow)"'; then

@@ -104,13 +104,10 @@ services:
     environment:
       <<: *es-auth
     ports:
-      # Nothing in the workshop needs these on the host except health_check (make doctor,
-      # make collector-restart); they're published for poking around. Change them in .env if they clash.
-      - "${OTLP_GRPC_PORT:-4317}:4317"         # OTLP gRPC
-      - "${OTLP_HTTP_PORT:-4318}:4318"         # OTLP HTTP
-      - "${COLLECTOR_PROM_PORT:-8889}:8889"    # Prometheus exporter (GenAI metrics)
-      - "${COLLECTOR_METRICS_PORT:-8888}:8888" # Collector self-telemetry
-      - "${COLLECTOR_HEALTH_PORT:-13133}:13133" # health_check
+      # Only health_check is published (make doctor and make collector-restart use it). The app and
+      # Prometheus reach OTLP (4317, 4318) and the metrics endpoints (8888, 8889) over the compose
+      # network, and those ports are often taken on a laptop that already runs a collector.
+      - "${COLLECTOR_HEALTH_PORT:-13133}:13133"
     volumes:
       # Bind-mounted so Lab 2 is "edit the YAML, run `make collector-restart`".
       - ./infra/otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
@@ -164,8 +161,8 @@ services:
 
   # One-shot: loads ~90 days of flights into the `upcoming-flight-data` index.
   flights-loader:
-    image: llm-o11y-101/app:local
-    # Built locally by app-build: never try to pull it from a registry.
+    image: ${APP_IMAGE:-llm-o11y-101/app:local}
+    # app-build (or `make prep`, when APP_IMAGE names a prebuilt image) puts it on this machine first.
     pull_policy: never
     command: ["npm", "run", "ingest"]
     depends_on:
@@ -179,15 +176,16 @@ services:
       ELASTICSEARCH_PASSWORD: ${ELASTIC_PASSWORD:-changeme}
     restart: "no"
 
-  # Builds the app image once so `app` and `flights-loader` share it.
+  # Builds the app image once so `app` and `flights-loader` share it. If APP_IMAGE is set in .env,
+  # `make prep` and `make up` download that prebuilt image instead, and nothing is built here.
   app-build:
-    image: llm-o11y-101/app:local
+    image: ${APP_IMAGE:-llm-o11y-101/app:local}
     build: ./app
     command: ["true"]
     restart: "no"
 
   app:
-    image: llm-o11y-101/app:local
+    image: ${APP_IMAGE:-llm-o11y-101/app:local}
     pull_policy: never
     depends_on:
       app-build:
@@ -220,7 +218,9 @@ services:
       # Next.js traces fetch() itself with older HTTP conventions; the undici instrumentation
       # already covers it with stable HTTP semconv, so turn Next's copy off.
       NEXT_OTEL_FETCH_DISABLED: "1"
-      WATCHPACK_POLLING: ${WATCHPACK_POLLING:-false}
+      # Poll for file changes, so Lab 3 hot-reloads on every engine: Podman, Colima and Rancher
+      # Desktop don't all pass file-change events into containers.
+      WATCHPACK_POLLING: ${WATCHPACK_POLLING:-true}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
