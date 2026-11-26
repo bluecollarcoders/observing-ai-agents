@@ -19,7 +19,7 @@ Pairs: the **driver** types, the **navigator** reads this page and keeps time. S
 
 ## 2. Follow a request through the trace
 
-1. Open Kibana at <http://localhost:5601> (user `elastic`, password `changeme`) and go to **Discover**. Close any welcome or survey pop-up.
+1. Open Kibana at <http://localhost:5601> (user `elastic`, password `changeme`) and go to **Discover**. Close any welcome or survey pop-up, and dismiss your browser's password warning if it shows one. If Kibana then ignores your clicks, open it in a new tab.
 2. Pick the **Agent traces (OTel)** data view (top left) and search for `name : "ai.streamText"`.
 
    ![Discover with the Agent traces (OTel) data view, the search, and the expand icon on a row](images/lab1-discover.png)

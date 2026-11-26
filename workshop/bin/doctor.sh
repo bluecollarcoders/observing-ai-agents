@@ -96,10 +96,11 @@ chats=$(esql 'FROM traces-*.otel-* | WHERE name == "POST /api/chat" AND @timesta
   && ok "Agent requests traced ($chats in the last hour)" \
   || warn "No agent requests traced yet" "chat with the agent at $APP or run make traffic"
 # A short window, so this goes back to "!" soon after make lab-reset.
-genai=$(esql 'FROM traces-*.otel-* | WHERE attributes.gen_ai.operation.name IS NOT NULL AND @timestamp > NOW() - 5 minutes | STATS n = COUNT(*)')
+# "chat", not just any value: a half-finished Lab 2 copies the AI SDK's own names (ai.streamText.doStream) across.
+genai=$(esql 'FROM traces-*.otel-* | WHERE attributes.gen_ai.operation.name == "chat" AND @timestamp > NOW() - 5 minutes | STATS n = COUNT(*)')
 [ "${genai:-0}" -gt 0 ] \
-  && ok "GenAI semconv spans ($genai with gen_ai.operation.name in the last 5 minutes)" \
-  || warn "No gen_ai.operation.name on spans in the last 5 minutes" "expected before Lab 2. After it, run make traffic (this checks the last 5 minutes)"
+  && ok "GenAI semconv spans ($genai chat spans in the last 5 minutes)" \
+  || warn "No spans with gen_ai.operation.name \"chat\" in the last 5 minutes" "expected before Lab 2. After it, check all four TODOs are filled in, then run make traffic (this checks the last 5 minutes)"
 evals=$(esql 'FROM logs-genai.otel-* | WHERE @timestamp > NOW() - 1 hour | STATS n = COUNT(*)')
 [ "${evals:-0}" -gt 0 ] \
   && ok "Evaluation events ($evals gen_ai.evaluation.result in the last hour)" \

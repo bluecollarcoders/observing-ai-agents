@@ -9,7 +9,7 @@ Swap driver and navigator.
 A runaway agent loop can burn through a budget in minutes. A rule is waiting for you, switched off. Every minute, it adds up the tokens each model used in the last minute.
 
 1. Go to **Alerts > Manage rules** and open **Agent token budget**.
-2. Open the **⋮** menu (top right) and choose **Edit rule**. In the ES|QL query, change `tokens > 50000` to a budget that one `make traffic` run will break: `tokens > 5000`.
+2. Open the **⋮** menu (top right) and choose **Edit rule**. In the ES|QL query, change `tokens > 50000` to a budget that one `make traffic` run will break: `tokens > 5000`. If a faint grey `0` appears after `5000`, it's the editor's suggestion: ignore it, and don't press Tab.
 
    ![The Agent token budget rule: the menu with Edit rule, the query to change, and the Disabled switch](images/lab4-rule.png)
 

@@ -151,8 +151,8 @@ Notes on Ollama:
 | A port is already in use | `make up` names the port and the setting to change in `.env`: `APP_PORT`, `KIBANA_PORT`, `ES_PORT`, `PROMETHEUS_PORT` or `COLLECTOR_HEALTH_PORT`. Then run `make up` again and use the URLs it prints. Grafana and other dev servers often hold 3000 |
 | `make prep` fails at `npm ci` with a certificate or network error | Your company network is inspecting traffic. Run `make prep` on another network (home wifi or a phone hotspot). If your instructor has published a prebuilt app image, set `APP_IMAGE` in `.env` instead and nothing is built on your laptop |
 | Everything is slow, or requests time out | Docker is short of memory or CPU. Stop other containers, or give Docker more memory |
-| The collector won't start after Lab 2 | `docker compose logs otel-collector \| tail -20` shows the bad line. `make lab-reset` starts over |
-| The app doesn't pick up a code change | Wait a few seconds: it checks for changes once a second. Still nothing? `docker compose restart app` |
+| The collector won't start after Lab 2 | `make collector-restart` prints its error. A YAML line number points at the start of the block: check the indentation of the lines you changed. `make lab-reset` starts over |
+| The app doesn't pick up a code change | Give it ten seconds after you save. Still nothing? `docker compose restart app` |
 | The live LLM fails | `make doctor` checks the endpoint. For Ollama, check `ollama list` shows the model and that the Ollama app is running. Set `LLM_MODE=mock` and run `make up` to carry on offline |
 | Kibana shows no data | Check the time picker (top right), then run `make traffic` |
-| A Kibana page doesn't respond to clicks | Reload the page. If that doesn't help, open Kibana in a new tab |
+| A Kibana page doesn't respond to clicks | Open Kibana in a new tab. Dismiss your browser's password warning if it shows one |

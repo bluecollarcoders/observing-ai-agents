@@ -17,7 +17,7 @@ The judge already reports its scores as OpenTelemetry [`gen_ai.evaluation.result
 
 1. Open `app/src/app/lib/guardrails.ts` and find `LAB 3 TODO` above `recordGuardResult`.
 2. Replace the `console.log` with a call to `emitEvaluationResult(...)`. The comment shows how each field maps. Pass `ctx` as the second argument so the event is linked to the trace.
-3. Save. The app reloads by itself. Then run:
+3. Save. The app reloads by itself: give it ten seconds. Then run:
 
    ```bash
    make traffic

@@ -31,7 +31,7 @@ if ! err=$("$CONTAINER_ENGINE" ps -q 2>&1 >/dev/null); then
   if [ "$CONTAINER_ENGINE" = "podman" ]; then
     fix="start it: podman machine start (on Linux: systemctl --user start podman.socket)"
   elif command -v podman >/dev/null 2>&1 && podman ps -q >/dev/null 2>&1; then
-    fix="$fix. Or use Podman, which is working on this laptop: add CONTAINER_ENGINE=podman to .env"
+    fix="$fix. Or use Podman, which is working on this laptop: uncomment CONTAINER_ENGINE=podman at the top of .env"
   fi
   bad "$CONTAINER_ENGINE is installed but isn't answering: $(printf '%s' "$err" | tail -1)" "$fix"
   exit 2

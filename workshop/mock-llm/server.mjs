@@ -93,6 +93,12 @@ function lastUserText(messages) {
   return users.length ? textOf(users[users.length - 1].content) : "";
 }
 
+// This turn only: everything after the last user message. An earlier question's tool results
+// mustn't count, or a follow-up in the same chat gets no tool calls and the first city's weather.
+function currentTurn(messages) {
+  return messages.slice(messages.map((m) => m.role).lastIndexOf("user") + 1);
+}
+
 function toolResults(messages) {
   const results = {};
   for (const m of messages) {
@@ -242,7 +248,8 @@ async function streamResponse(res, req, body, plan) {
 function planAgentTurn(body) {
   const messages = body.messages ?? [];
   const userText = lastUserText(messages);
-  const hasToolResults = messages.some((m) => m.role === "tool");
+  const turn = currentTurn(messages);
+  const hasToolResults = turn.some((m) => m.role === "tool");
   const toolNames = (body.tools ?? []).map((t) => t.function?.name);
 
   if (toolNames.length && !hasToolResults) {
@@ -253,7 +260,7 @@ function planAgentTurn(body) {
     if (toolNames.includes("flights")) calls.push({ name: "flights", arguments: { destination: title(city), origin: "London" } });
     return { toolCalls: calls };
   }
-  return { text: itinerary(userText, toolResults(messages)) };
+  return { text: itinerary(userText, toolResults(turn)) };
 }
 
 async function handleChat(req, res, body) {

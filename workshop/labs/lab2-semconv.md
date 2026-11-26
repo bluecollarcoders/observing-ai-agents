@@ -18,7 +18,7 @@ Open `infra/otel-collector/config.yaml` and find `LAB 2 TODO`. The collector shi
    make traffic
    ```
 
-   If the restart fails, run `docker compose logs otel-collector | tail -20`: it names the line it didn't like.
+   If the restart fails, it prints the collector's error. A YAML line number points at the start of the block, not at your edit: check the indentation of the lines you uncommented. `not a target in "mappings"` means TODO 1 is missing. `docker compose logs otel-collector | tail -20` shows the full log.
 
 <details>
 <summary>Stuck? The answers</summary>

@@ -69,8 +69,22 @@ traffic: ## Send a set of test prompts to the agent (ROUNDS=n to repeat)
 
 collector-restart: ## Restart the OpenTelemetry Collector after editing its config
 	$(COMPOSE) restart otel-collector
-	@for i in $$(seq 1 60); do curl -sf localhost:$(or $(COLLECTOR_HEALTH_PORT),13133) >/dev/null && echo "Collector is up." && exit 0; sleep 1; done; \
-	  echo "Collector did not come up. Check: $(COMPOSE) logs otel-collector"; exit 1
+	@# A config mistake makes the collector exit at once: show its error instead of waiting a minute.
+	@for i in $$(seq 1 60); do \
+	  curl -sf localhost:$(or $(COLLECTOR_HEALTH_PORT),13133) >/dev/null && echo "Collector is up." && exit 0; \
+	  sleep 1; \
+	  err=$$($(COMPOSE) logs --no-log-prefix --since $$((i + 5))s otel-collector 2>&1 | grep -E '^Error: ' | tail -1); \
+	  if [ $$i -ge 3 ] && [ -n "$$err" ]; then \
+	    echo "The collector won't start with this config:"; echo "  $$err"; \
+	    case "$$err" in \
+	      *"not a target in"*) echo "That means a mapping is missing: in Lab 2, TODO 1 isn't filled in (or is misspelt)." ;; \
+	      *yaml:*) echo "A YAML line number points at the start of the block, not at your edit: check the indentation of the lines you changed." ;; \
+	    esac; \
+	    echo "Fix infra/otel-collector/config.yaml and run make collector-restart again, or start over with make lab-reset."; \
+	    exit 1; \
+	  fi; \
+	done; \
+	echo "Collector did not come up. Check: $(COMPOSE) logs otel-collector"; exit 1
 
 solution: ## Apply a lab's solution: make solution LAB=2
 	@case "$(LAB)" in \
