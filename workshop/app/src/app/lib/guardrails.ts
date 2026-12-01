@@ -95,10 +95,11 @@ const GUARDS: Record<Stage, ((text: string) => GuardResult)[]> = {
 };
 
 /**
- * LAB 3 TODO: make every guardrail decision observable.
+ * LAB 3: this is what makes every guardrail decision observable. There's nothing to change here.
+ * (Older slides ask you to fill in a "LAB 3 TODO": it's already done.)
  *
- * Emit one OpenTelemetry GenAI `gen_ai.evaluation.result` event per guard result, using
- * `emitEvaluationResult` from ./telemetry. Suggested mapping:
+ * It emits one OpenTelemetry GenAI `gen_ai.evaluation.result` event per guard result, using
+ * `emitEvaluationResult` from ./telemetry:
  *
  *   name   -> `guardrail.${result.guard}`              (gen_ai.evaluation.name)
  *   score  -> result.score                              (gen_ai.evaluation.score.value)
@@ -112,10 +113,19 @@ const GUARDS: Record<Stage, ((text: string) => GuardResult)[]> = {
  * into the `travel_planner.guardrail.decisions` metric.
  */
 function recordGuardResult(stage: Stage, result: GuardResult, action: Action, ctx: Context) {
-  // TODO (Lab 3): replace this console.log with an emitEvaluationResult(...) call.
-  // Remember to pass `ctx` so the event is linked to the trace.
-  void ctx;
-  console.log(`[guardrail] ${stage} ${result.guard}: ${action}`);
+  emitEvaluationResult(
+    {
+      name: `guardrail.${result.guard}`,
+      score: result.score,
+      label: result.passed ? "pass" : "fail",
+      explanation: result.explanation,
+      extra: {
+        "travel_planner.guardrail.stage": stage,
+        "travel_planner.guardrail.action": action,
+      },
+    },
+    ctx,
+  );
 }
 
 /** Runs all guards for a stage inside a `guardrail {stage}` span. */

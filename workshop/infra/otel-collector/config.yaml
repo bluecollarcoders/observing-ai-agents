@@ -30,7 +30,7 @@ processors:
   # LAB 2 TODO: normalize the agent's legacy `ai.*` telemetry into the
   # OpenTelemetry GenAI semantic conventions.
   #
-  # 1. Uncomment the gen_ai_normalizer block below and fill in the four TODOs.
+  # 1. Uncomment the gen_ai_normalizer block below: remove the "# " from the start of each line.
   # 2. Add `gen_ai_normalizer` to the end of the traces pipeline's processors (see `service:`).
   # 3. Run `make collector-restart`, then `make traffic`.
   #
@@ -42,17 +42,26 @@ processors:
   #       remove_originals: true        # drop the old attribute once it has been copied
   #       mappings:                     # old attribute name: semconv attribute name
   #         ai.operationId: gen_ai.operation.name
+  #         gen_ai.system: gen_ai.provider.name          # the deprecated name: the current name
   #         ai.telemetry.functionId: gen_ai.agent.name
-  #         # TODO 1: `gen_ai.system` is deprecated. What is it called now?
-  #         # TODO 2: which semconv attribute holds the tool name (`ai.toolCall.name`)?
+  #         ai.model.id: gen_ai.request.model            # only fills it where it's missing
+  #         ai.model.provider: gen_ai.provider.name
+  #         ai.usage.inputTokens: gen_ai.usage.input_tokens
+  #         ai.usage.outputTokens: gen_ai.usage.output_tokens
+  #         ai.toolCall.name: gen_ai.tool.name
+  #         ai.toolCall.id: gen_ai.tool.call.id
+  #         ai.toolCall.args: gen_ai.tool.call.arguments
+  #         ai.toolCall.result: gen_ai.tool.call.result
   #       value_mappings:               # rewrite the values of a (new) attribute
   #         gen_ai.operation.name:
   #           ai.streamText: invoke_agent
   #           ai.generateText: invoke_agent
-  #           # TODO 3: the LLM calls: `ai.streamText.doStream` and `ai.generateText.doGenerate`
-  #           # TODO 4: the tool calls: `ai.toolCall`
+  #           ai.streamText.doStream: chat            # the LLM calls
+  #           ai.generateText.doGenerate: chat
+  #           ai.toolCall: execute_tool               # the tool calls
   #         gen_ai.provider.name:
   #           openai.chat: openai       # the AI SDK reports "openai.chat"; semconv says "openai"
+  #           openai.responses: openai
 
   # LAB 2 STRETCH: semconv span names are "{gen_ai.operation.name} {target}", e.g. "chat gpt-4o-mini".
   # The normalizer only rewrites attributes, so rename the spans with OTTL. Uncomment, then add
