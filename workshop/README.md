@@ -35,7 +35,7 @@ Then:
 ```bash
 git clone https://github.com/ericmustin/observing-ai-agents.git
 cd observing-ai-agents/workshop
-make prep      # creates .env, downloads the images (about 7 GB on disk) and builds the app
+make prep      # creates .env and downloads the images (about 7 GB on disk)
 make up        # starts everything (1-3 minutes)
 make doctor    # checks every part of the stack
 ```
@@ -145,7 +145,7 @@ Notes on Ollama:
 | Podman: `podman compose` can't find a compose provider | Install Docker Compose: `brew install docker-compose` |
 | Docker is installed but `make up` says it isn't answering | Start Docker Desktop and sign in if it asks. If your company doesn't allow Docker Desktop, use [Podman](#using-podman-instead-of-docker) |
 | A port is already in use | `make up` names the setting to change in `.env`. Change it, run `make up` again and use the URLs it prints |
-| `make prep` fails at `npm ci` with a certificate or network error | Your company network is inspecting traffic. Run `make prep` on another network (home wifi or a phone hotspot). If your instructor has published a prebuilt app image, set `APP_IMAGE` in `.env` instead and nothing is built on your laptop |
+| `make prep` fails at `npm ci` with a certificate or network error | The app image couldn't be downloaded, and your network blocks building it. Run `make prep` on another network (home wifi or a phone hotspot) |
 | Everything is slow, or requests time out | Docker is short of memory or CPU. Stop other containers, or give Docker more memory |
 | The collector won't start after Lab 2 | `make collector-restart` prints why. `make lab-reset` starts over |
 | The app doesn't pick up a code change | Give it ten seconds after you save. Still nothing? `docker compose restart app` |
