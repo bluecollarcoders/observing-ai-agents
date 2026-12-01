@@ -49,6 +49,32 @@ git clone --filter=blob:none --sparse https://github.com/ericmustin/observing-ai
 cd observing-ai-agents && git sparse-checkout set workshop && cd workshop
 ```
 
+### Slow networks
+
+`make prep` downloads about 7 GB of images. On a slow or throttled connection that
+takes a while, and Docker Desktop's internal proxy sometimes stops making progress
+altogether while the pull still looks like it is running.
+
+If the pull stalls, fetch the images over a plain HTTPS connection instead. They are
+the same bytes, from the same registry, and `crane` keeps the tag, so the compose
+file finds them as usual:
+
+```bash
+brew install crane    # or: go install github.com/google/go-containerregistry/cmd/crane@latest
+                       # `go install` puts crane in ~/go/bin, which may not be on your PATH
+
+set -a; . ./.env; set +a          # for STACK_VERSION
+
+for image in docker.elastic.co/elasticsearch/elasticsearch:$STACK_VERSION \
+             docker.elastic.co/kibana/kibana:$STACK_VERSION; do
+  crane pull --platform linux/amd64 "$image" "/tmp/$(basename "$image").tar"
+  docker load -i "/tmp/$(basename "$image").tar"
+done
+```
+
+`STACK_VERSION` is the version in your `.env` (9.5.6 by default). `make up` then
+starts the stack as usual.
+
 ### Using Podman instead of Docker
 
 1. Install [Podman Desktop](https://podman-desktop.io/) (or `brew install podman`), and Docker Compose (`brew install docker-compose`, or let Podman Desktop install it during set-up). `podman compose` runs it for you.
@@ -146,6 +172,7 @@ Notes on Ollama:
 | Docker is installed but `make up` says it isn't answering | Start Docker Desktop and sign in if it asks. If your company doesn't allow Docker Desktop, use [Podman](#using-podman-instead-of-docker) |
 | A port is already in use | `make up` names the setting to change in `.env`. Change it, run `make up` again and use the URLs it prints |
 | `make prep` fails at `npm ci` with a certificate or network error | The app image couldn't be downloaded, and your network blocks building it. Run `make prep` on another network (home wifi or a phone hotspot) |
+| `make prep` hangs, or the image download stops making progress | Docker Desktop's internal proxy can stall on large pulls. Fetch the images with [crane](#slow-networks) instead |
 | Everything is slow, or requests time out | Docker is short of memory or CPU. Stop other containers, or give Docker more memory |
 | The collector won't start after Lab 2 | `make collector-restart` prints why. `make lab-reset` starts over |
 | The live LLM fails | `make doctor` checks the endpoint. For Ollama, check `ollama list` shows the model and that the Ollama app is running. Set `LLM_MODE=mock` and run `make up` to carry on offline |
