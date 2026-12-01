@@ -14,12 +14,23 @@ permissions:
   contents: read
   packages: write
 
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/llm-o11y-101-app
+  TAG: ${{ inputs.tag }}
+
 jobs:
-  publish:
-    runs-on: ubuntu-latest
+  # One build per architecture on a runner of that architecture: emulating Arm takes over ten minutes.
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -29,8 +40,20 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: workshop/app
-          platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
-          tags: ghcr.io/${{ github.repository_owner }}/llm-o11y-101-app:${{ inputs.tag }}
+          tags: ${{ env.IMAGE }}:${{ inputs.tag }}-${{ matrix.arch }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+  # Join the two into one multi-architecture tag.
+  manifest:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker buildx imagetools create -t "$IMAGE:$TAG" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
