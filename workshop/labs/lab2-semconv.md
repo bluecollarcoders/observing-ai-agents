@@ -1,6 +1,6 @@
 # Lab 2: normalize and measure (9 minutes)
 
-**Goal:** turn the agent's vendor-specific telemetry into the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) in the collector, without touching the app, and watch token and latency metrics appear.
+**Goal:** turn the agent's vendor-specific telemetry into the [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/README.md) in the collector, without touching the app, and watch token and latency metrics appear.
 
 Swap driver and navigator.
 

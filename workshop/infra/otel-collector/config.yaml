@@ -34,7 +34,7 @@ processors:
   # 2. Add `gen_ai_normalizer` to the end of the traces pipeline's processors (see `service:`).
   # 3. Run `make collector-restart`, then `make traffic`.
   #
-  # Semconv reference: https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/
+  # Semconv reference: https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md
   # ---------------------------------------------------------------------------
   # gen_ai_normalizer:
   #   sources:

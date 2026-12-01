@@ -19,7 +19,7 @@
         "h": 4
       },
       "config": {
-        "content": "**Agent overview.** Every panel is ES|QL over data the OpenTelemetry Collector derives from [GenAI semconv](https://opentelemetry.io/docs/specs/semconv/gen-ai/) spans: `gen_ai.client.token.usage`, `gen_ai.client.operation.duration` and `travel_planner.tool.calls`. **Empty?** Those metrics only exist once spans carry `gen_ai.operation.name`, which is Lab 2."
+        "content": "**Agent overview.** Every panel is ES|QL over data the OpenTelemetry Collector derives from [GenAI semconv](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/README.md) spans: `gen_ai.client.token.usage`, `gen_ai.client.operation.duration` and `travel_planner.tool.calls`. **Empty?** Those metrics only exist once spans carry `gen_ai.operation.name`, which is Lab 2."
       }
     },
     {

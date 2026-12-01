@@ -1,6 +1,6 @@
 # LLM observability 101: observing an AI agent with OpenTelemetry and Elastic
 
-A 40-minute hands-on workshop. You'll run an AI travel-planning agent on your laptop, follow its LLM and tool calls through traces, turn vendor-specific telemetry into the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), make its guardrails and evaluations observable, and leave with a dashboard and an alert.
+A 40-minute hands-on workshop. You'll run an AI travel-planning agent on your laptop, follow its LLM and tool calls through traces, turn vendor-specific telemetry into the [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/README.md), make its guardrails and evaluations observable, and leave with a dashboard and an alert.
 
 Everything runs locally in Docker: Elasticsearch and Kibana 9.5, the upstream OpenTelemetry Collector, Prometheus, and the agent itself. There's no cloud account or LLM key to sign up for, and Elasticsearch runs on its free Basic license, so nothing expires after the workshop.
 

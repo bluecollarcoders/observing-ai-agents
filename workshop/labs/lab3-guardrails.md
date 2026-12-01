@@ -11,7 +11,7 @@ The agent already has two kinds of checks:
 - **Guardrails** (`app/src/app/lib/guardrails.ts`) run before the LLM (`preflight`: off-topic, prompt injection, personal data) and after it (`postflight`: personal data in the answer). A failed preflight check blocks the request.
 - **An LLM-as-a-judge** (`app/src/app/lib/evals.ts`) grades every answer for hallucination, relevance, toxicity and personal data (`pii`). It's slower than the guardrails, but it reads the request the way a person would.
 
-Both report every result as an OpenTelemetry [`gen_ai.evaluation.result`](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-events/) event, linked to the trace of the request it checked. There's no code to write in this lab: the app already emits them (`recordGuardResult` in `guardrails.ts`, if you want to see how).
+Both report every result as an OpenTelemetry [`gen_ai.evaluation.result`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-events.md) event, linked to the trace of the request it checked. There's no code to write in this lab: the app already emits them (`recordGuardResult` in `guardrails.ts`, if you want to see how).
 
 The semantic conventions have no guardrail attributes yet, so a guardrail's stage and action go in our own `travel_planner.*` namespace. When the standard has a gap, extend it in your own namespace rather than inventing look-alike `gen_ai.*` names.
 
