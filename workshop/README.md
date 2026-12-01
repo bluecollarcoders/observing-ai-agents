@@ -87,7 +87,7 @@ Work in pairs: the **driver** types and the **navigator** reads the lab and keep
 
 To follow along on your own screen, open the slides ([PDF](slides/llm-o11y-101-workshop.pdf) or [PowerPoint](slides/llm-o11y-101-workshop.pptx)): after each lab's card, a slide for every step shows a screenshot of where to type or click, with the instructions beside it. The lab pages above have the full detail.
 
-Copy-paste queries for every lab are in [`queries/README.md`](queries/README.md). If you fall behind, `make solution LAB=2` (or `LAB=3`) applies a lab's answer so you can carry on.
+Copy-paste queries for every lab are in [`queries/README.md`](queries/README.md). If you fall behind in Lab 2, `make solution LAB=2` applies its answer so you can carry on.
 
 ## LLM options
 
@@ -118,7 +118,7 @@ Notes on Ollama:
 | `make traffic` | Send 8 test prompts to the agent (`ROUNDS=3` to repeat them) |
 | `make collector-restart` | Reload the collector after you edit its config |
 | `make semconv` / `make legacy` | Switch the AI SDK between native GenAI semconv and its legacy `ai.*` telemetry |
-| `make solution LAB=n` | Apply the answer for lab 2 or 3 |
+| `make solution LAB=2` | Apply the answer for Lab 2 |
 | `make lab-reset` | Put the lab files back to their starting state |
 | `make export` | Save your dashboards to `my-agent-dashboard.ndjson` |
 | `make reset` | Delete all data and start again |
@@ -148,7 +148,6 @@ Notes on Ollama:
 | `make prep` fails at `npm ci` with a certificate or network error | The app image couldn't be downloaded, and your network blocks building it. Run `make prep` on another network (home wifi or a phone hotspot) |
 | Everything is slow, or requests time out | Docker is short of memory or CPU. Stop other containers, or give Docker more memory |
 | The collector won't start after Lab 2 | `make collector-restart` prints why. `make lab-reset` starts over |
-| The app doesn't pick up a code change | Give it ten seconds after you save. Still nothing? `docker compose restart app` |
 | The live LLM fails | `make doctor` checks the endpoint. For Ollama, check `ollama list` shows the model and that the Ollama app is running. Set `LLM_MODE=mock` and run `make up` to carry on offline |
 | Kibana shows no data | Check the time picker (top right), then run `make traffic` |
 | A Kibana page doesn't respond to clicks | Open Kibana in a new tab |

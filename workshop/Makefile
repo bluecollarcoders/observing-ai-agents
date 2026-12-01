@@ -76,10 +76,7 @@ collector-restart: ## Restart the OpenTelemetry Collector after editing its conf
 	  err=$$($(COMPOSE) logs --no-log-prefix --since $$((i + 5))s otel-collector 2>&1 | grep -E '^Error: ' | tail -1); \
 	  if [ $$i -ge 3 ] && [ -n "$$err" ]; then \
 	    echo "The collector won't start with this config:"; echo "  $$err"; \
-	    case "$$err" in \
-	      *"not a target in"*) echo "In Lab 2, that means TODO 1 isn't filled in." ;; \
-	      *yaml:*) echo "Check the indentation of the lines you changed." ;; \
-	    esac; \
+	    case "$$err" in *yaml:*) echo "Check the indentation of the lines you changed." ;; esac; \
 	    echo "Fix infra/otel-collector/config.yaml and run make collector-restart again, or start over with make lab-reset."; \
 	    exit 1; \
 	  fi; \
@@ -89,11 +86,11 @@ collector-restart: ## Restart the OpenTelemetry Collector after editing its conf
 solution: ## Apply a lab's solution: make solution LAB=2
 	@case "$(LAB)" in \
 	  2) cp labs/solutions/lab2/config.yaml infra/otel-collector/config.yaml && $(MAKE) --no-print-directory collector-restart ;; \
-	  3) cp labs/solutions/lab3/guardrails.ts app/src/app/lib/guardrails.ts && echo "Applied. The app hot-reloads; run make traffic." ;; \
-	  *) echo "Usage: make solution LAB=2|3 (labs 1 and 4 have no code changes)"; exit 1 ;; \
+	  3) echo "Lab 3 has nothing to apply: run make traffic." ;; \
+	  *) echo "Usage: make solution LAB=2 (the other labs have no files to change)"; exit 1 ;; \
 	esac
 
-lab-reset: ## Put the lab files back to their TODO state
+lab-reset: ## Put the lab files back to their starting state
 	git checkout -- infra/otel-collector/config.yaml app/src/app/lib/guardrails.ts
 	@$(MAKE) --no-print-directory collector-restart
 
@@ -105,7 +102,7 @@ legacy: ## Switch the agent back to the AI SDK's legacy ai.* telemetry
 	AI_TELEMETRY=legacy $(COMPOSE) up -d --wait app
 	@$(MAKE) --no-print-directory warm
 
-# The app runs `next dev` (so Lab 3 hot-reloads), which compiles each route on its first request.
+# The app runs `next dev` (so code edits hot-reload), which compiles each route on its first request.
 # Do that now rather than on the attendee's first question. A GET to /api/chat compiles it (405).
 warm:
 	@echo "Warming up the travel planner (the first compile can take a minute or two)..."

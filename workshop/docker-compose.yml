@@ -218,13 +218,13 @@ services:
       # Next.js traces fetch() itself with older HTTP conventions; the undici instrumentation
       # already covers it with stable HTTP semconv, so turn Next's copy off.
       NEXT_OTEL_FETCH_DISABLED: "1"
-      # Poll for file changes, so Lab 3 hot-reloads on every engine: Podman, Colima and Rancher
+      # Poll for file changes, so code edits hot-reload on every engine: Podman, Colima and Rancher
       # Desktop don't all pass file-change events into containers.
       WATCHPACK_POLLING: ${WATCHPACK_POLLING:-true}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
-      # Bind-mounted so Lab 3 edits hot-reload.
+      # Bind-mounted, so the app runs the code in your clone and edits hot-reload.
       - ./app/src:/app/src
       - ./app/scripts:/app/scripts:ro
     healthcheck:

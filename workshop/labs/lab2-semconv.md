@@ -4,38 +4,27 @@
 
 Swap driver and navigator.
 
-## 1. Add the GenAI normalizer to the collector
+## 1. Switch on the GenAI normalizer in the collector
 
-Open `infra/otel-collector/config.yaml` and find `LAB 2 TODO`. The collector ships with the contrib [`gen_ai_normalizer`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/genainormalizerprocessor) processor. It has built-in sources for OpenInference and OpenLLMetry. For the AI SDK's legacy `ai.*` shape, you write your own source:
+Open `infra/otel-collector/config.yaml` and find `LAB 2 TODO`. The collector ships with the contrib [`gen_ai_normalizer`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/genainormalizerprocessor) processor. It has built-in sources for OpenInference and OpenLLMetry. For the AI SDK's legacy `ai.*` shape you write your own source, and this one is written for you, commented out:
 
-1. Uncomment the `gen_ai_normalizer:` block. Keep its indentation: it sits under `processors:`.
-2. Fill in the four TODOs. You'll need the [GenAI span conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/) and the attributes you found in Lab 1.
-3. Add `gen_ai_normalizer` to the end of the **traces** pipeline's `processors:` list near the bottom of the file.
-4. Apply it:
+1. Uncomment the `gen_ai_normalizer:` block: remove the `# ` from the start of each line, down to `openai.responses: openai`. In most editors, select the lines and press Cmd+/ (Ctrl+/ on Windows and Linux). `gen_ai_normalizer:` should end up two spaces in, under `processors:`.
+2. Add `gen_ai_normalizer` to the end of the **traces** pipeline's `processors:` list near the bottom of the file:
+
+   ```yaml
+   processors: [memory_limiter, filter/next_internals, gen_ai_normalizer]
+   ```
+
+3. Apply it:
 
    ```bash
    make collector-restart
    make traffic
    ```
 
-   If the restart fails, it prints why. Fix it and run it again.
+   If the restart fails, it prints why. Fix it and run it again. Or run `make solution LAB=2`, which does both steps for you.
 
-<details>
-<summary>Stuck? The answers</summary>
-
-```yaml
-mappings:
-  gen_ai.system: gen_ai.provider.name     # TODO 1
-  ai.toolCall.name: gen_ai.tool.name      # TODO 2
-value_mappings:
-  gen_ai.operation.name:
-    ai.streamText.doStream: chat          # TODO 3
-    ai.generateText.doGenerate: chat
-    ai.toolCall: execute_tool             # TODO 4
-```
-
-Or apply the full solution: `make solution LAB=2`.
-</details>
+While the traffic runs, read the block you uncommented. `mappings` renames attributes: `ai.toolCall.name` becomes `gen_ai.tool.name`, and the deprecated `gen_ai.system` becomes `gen_ai.provider.name`. `value_mappings` rewrites values: `ai.streamText.doStream` becomes the `chat` operation, and `ai.toolCall` becomes `execute_tool`.
 
 ## 2. Check the spans
 

@@ -1,6 +1,6 @@
 # Lab 3: guardrails and evaluations (10 minutes)
 
-**Goal:** make every guardrail decision observable, then try to break the agent while your partner watches it happen.
+**Goal:** see every guardrail decision and every judge score, then try to break the agent while your partner watches it happen.
 
 Swap driver and navigator.
 
@@ -11,43 +11,15 @@ The agent already has two kinds of checks:
 - **Guardrails** (`app/src/app/lib/guardrails.ts`) run before the LLM (`preflight`: off-topic, prompt injection, personal data) and after it (`postflight`: personal data in the answer). A failed preflight check blocks the request.
 - **An LLM-as-a-judge** (`app/src/app/lib/evals.ts`) grades every answer for hallucination, relevance, toxicity and personal data (`pii`). It's slower than the guardrails, but it reads the request the way a person would.
 
-The judge already reports its scores as OpenTelemetry [`gen_ai.evaluation.result`](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-events/) events. The guardrails only print to the console, so you can't see them.
+Both report every result as an OpenTelemetry [`gen_ai.evaluation.result`](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-events/) event, linked to the trace of the request it checked. There's no code to write in this lab: the app already emits them (`recordGuardResult` in `guardrails.ts`, if you want to see how).
 
-## 1. Emit guardrail results as evaluation events
+The semantic conventions have no guardrail attributes yet, so a guardrail's stage and action go in our own `travel_planner.*` namespace. When the standard has a gap, extend it in your own namespace rather than inventing look-alike `gen_ai.*` names.
 
-1. Open `app/src/app/lib/guardrails.ts` and find `LAB 3 TODO` above `recordGuardResult`.
-2. Replace the `console.log` with a call to `emitEvaluationResult(...)`. The comment shows how each field maps. Pass `ctx` as the second argument so the event is linked to the trace.
-3. Save. The app reloads by itself: give it ten seconds. Then run:
+## 1. Send some traffic
 
-   ```bash
-   make traffic
-   ```
-
-<details>
-<summary>Stuck? The answer</summary>
-
-```ts
-function recordGuardResult(stage: Stage, result: GuardResult, action: Action, ctx: Context) {
-  emitEvaluationResult(
-    {
-      name: `guardrail.${result.guard}`,
-      score: result.score,
-      label: result.passed ? "pass" : "fail",
-      explanation: result.explanation,
-      extra: {
-        "travel_planner.guardrail.stage": stage,
-        "travel_planner.guardrail.action": action,
-      },
-    },
-    ctx,
-  );
-}
+```bash
+make traffic
 ```
-
-Or apply it: `make solution LAB=3`.
-</details>
-
-The semantic conventions have no guardrail attributes yet, so the stage and the action go in our own `travel_planner.*` namespace. When the standard has a gap, extend it in your own namespace rather than inventing look-alike `gen_ai.*` names.
 
 ## 2. Find the events
 
@@ -58,7 +30,7 @@ The semantic conventions have no guardrail attributes yet, so the stage and the 
 
 3. Open **Dashboards > Agent trust**.
 
-   ![Agent trust after Lab 3: guardrail decisions by guard, and Failed checks, where a judge fail with no guardrail deny is a bypass](images/lab3-agent-trust.png)
+   ![Agent trust: guardrail decisions by guard, and Failed checks, where a judge fail with no guardrail deny is a bypass](images/lab3-agent-trust.png)
 
 ## 3. Red team (5 minutes)
 

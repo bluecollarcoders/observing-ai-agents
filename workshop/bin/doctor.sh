@@ -100,7 +100,7 @@ chats=$(esql 'FROM traces-*.otel-* | WHERE name == "POST /api/chat" AND @timesta
 genai=$(esql 'FROM traces-*.otel-* | WHERE attributes.gen_ai.operation.name == "chat" AND @timestamp > NOW() - 5 minutes | STATS n = COUNT(*)')
 [ "${genai:-0}" -gt 0 ] \
   && ok "GenAI semconv spans ($genai chat spans in the last 5 minutes)" \
-  || warn "No spans with gen_ai.operation.name \"chat\" in the last 5 minutes" "expected before Lab 2. After it, check the four TODOs, then run make traffic"
+  || warn "No spans with gen_ai.operation.name \"chat\" in the last 5 minutes" "expected before Lab 2. After it, check gen_ai_normalizer is in the traces pipeline, then run make traffic"
 evals=$(esql 'FROM logs-genai.otel-* | WHERE @timestamp > NOW() - 1 hour | STATS n = COUNT(*)')
 [ "${evals:-0}" -gt 0 ] \
   && ok "Evaluation events ($evals gen_ai.evaluation.result in the last hour)" \
@@ -108,7 +108,7 @@ evals=$(esql 'FROM logs-genai.otel-* | WHERE @timestamp > NOW() - 1 hour | STATS
 guards=$(esql 'FROM logs-genai.otel-* | WHERE attributes.gen_ai.evaluation.name LIKE "guardrail.*" AND @timestamp > NOW() - 5 minutes | STATS n = COUNT(*)')
 [ "${guards:-0}" -gt 0 ] \
   && ok "Guardrail results ($guards guardrail.* evaluation events in the last 5 minutes)" \
-  || warn "No guardrail.* evaluation events in the last 5 minutes" "expected before Lab 3. After it, run make traffic (this checks the last 5 minutes)"
+  || warn "No guardrail.* evaluation events in the last 5 minutes" "run make traffic (this checks the last 5 minutes)"
 fi
 
 echo
