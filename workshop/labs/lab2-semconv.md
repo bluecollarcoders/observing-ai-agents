@@ -18,7 +18,7 @@ Open `infra/otel-collector/config.yaml` and find `LAB 2 TODO`. The collector shi
    make traffic
    ```
 
-   If the restart fails, it prints the collector's error. A YAML line number points at the start of the block, not at your edit: check the indentation of the lines you uncommented. `not a target in "mappings"` means TODO 1 is missing. `docker compose logs otel-collector | tail -20` shows the full log.
+   If the restart fails, it prints why. Fix it and run it again.
 
 <details>
 <summary>Stuck? The answers</summary>
@@ -39,7 +39,7 @@ Or apply the full solution: `make solution LAB=2`.
 
 ## 2. Check the spans
 
-In **Discover**, click **Query in ES|QL**, paste this query and run it. It counts the LLM-call spans that follow the GenAI semantic conventions (`gen_ai.operation.name` is `chat`), which was zero in Lab 1. `SET unmapped_fields="nullify"` keeps the query working on a stack where no span has carried `gen_ai.operation.name` yet.
+In **Discover**, click **Query in ES|QL**, paste this query and run it. It counts the LLM calls that follow the GenAI semantic conventions, which was zero in Lab 1. `SET unmapped_fields="nullify"` keeps the query working on a stack where no span has carried `gen_ai.operation.name` yet.
 
 ```esql
 SET unmapped_fields="nullify";
@@ -48,7 +48,7 @@ FROM traces-*.otel-*
 | STATS chat_spans = COUNT(*) WHERE attributes.gen_ai.operation.name == "chat", all_spans = COUNT(*)
 ```
 
-`chat_spans` should now be above zero. If it's still zero, check TODO 3 and run `make traffic` again. Now you can ask questions in a framework-neutral way:
+`chat_spans` should now be above zero. Now you can ask questions in a framework-neutral way:
 
 ```esql
 FROM traces-*.otel-*

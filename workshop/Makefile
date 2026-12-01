@@ -77,8 +77,8 @@ collector-restart: ## Restart the OpenTelemetry Collector after editing its conf
 	  if [ $$i -ge 3 ] && [ -n "$$err" ]; then \
 	    echo "The collector won't start with this config:"; echo "  $$err"; \
 	    case "$$err" in \
-	      *"not a target in"*) echo "That means a mapping is missing: in Lab 2, TODO 1 isn't filled in (or is misspelt)." ;; \
-	      *yaml:*) echo "A YAML line number points at the start of the block, not at your edit: check the indentation of the lines you changed." ;; \
+	      *"not a target in"*) echo "In Lab 2, that means TODO 1 isn't filled in." ;; \
+	      *yaml:*) echo "Check the indentation of the lines you changed." ;; \
 	    esac; \
 	    echo "Fix infra/otel-collector/config.yaml and run make collector-restart again, or start over with make lab-reset."; \
 	    exit 1; \
